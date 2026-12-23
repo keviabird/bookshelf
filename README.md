@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/keviabird/bookshelf/actions/workflows/ci.yml/badge.svg)](https://github.com/keviabird/bookshelf/actions/workflows/ci.yml)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-blue)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![Strict concurrency](https://img.shields.io/badge/strict%20concurrency-complete-orange)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-informational)
 ![SwiftData](https://img.shields.io/badge/Storage-SwiftData-informational)
@@ -29,7 +30,7 @@ The app is small on purpose. It exists to show how I build production iOS code: 
 
 ## Tech stack
 
-Swift · SwiftUI · SwiftData · Swift Concurrency (async/await, `@concurrent`, actors) · Observation (`@Observable`) · URLSession · Swift Testing · XCUITest · SwiftLint · GitHub Actions
+Swift 6 · SwiftUI · SwiftData · Swift Concurrency (async/await, `@concurrent`, actors) · Observation (`@Observable`) · URLSession · Swift Testing · XCUITest · SwiftLint · GitHub Actions
 
 No third-party dependencies.
 
@@ -56,7 +57,7 @@ Key decisions:
 - **Domain rules live in the model.** Status and current page can only be changed through `Book.setStatus` / `Book.setCurrentPage`, so the rules exist in exactly one place.
 - **Network types stay inside `Services/Search/`.** Open Library DTOs never leak out; mapping DTO → `BookSearchResult` → `Book` happens only in `OpenLibraryMapper`.
 - **One place decides how the app runs.** `AppDependencies.make()` picks live storage and network, sample data for previews and screenshots, or deterministic fakes for UI tests. ViewModels know nothing about launch modes.
-- **Strict concurrency.** `SWIFT_STRICT_CONCURRENCY = complete` with `MainActor` as the default isolation; stateless types (DTOs, services, pure functions) are explicitly `nonisolated` and `Sendable`, network work runs off the main actor with `@concurrent`.
+- **Swift 6 language mode.** Data-race safety is checked by the compiler, with `MainActor` as the default isolation; stateless types (DTOs, services, pure functions) are explicitly `nonisolated` and `Sendable`, network work runs off the main actor with `@concurrent`.
 - **Lightweight migrations.** New model fields get default values so existing stores migrate automatically; covered by `BookMigrationTests`.
 
 ## Testing

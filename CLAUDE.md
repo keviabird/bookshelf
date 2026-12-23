@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - После ошибки записи ViewModel перезагружает данные из репозитория, чтобы состояние в памяти совпало с хранилищем
 - Прогресс чтения вычисляется только по страницам (`currentPage / pageCount`), не хранится. Статус и текущую страницу менять только через `Book.setStatus` / `Book.setCurrentPage` внутри `repository.update { … }` — там все правила (например, «Прочитано» → последняя страница)
 - Сеть — только через протокол `BookSearchService`; DTO Open Library не выходят за пределы `Services/Search/`, маппинг DTO → `BookSearchResult` → `Book` только в `OpenLibraryMapper`
-- Включён `SWIFT_STRICT_CONCURRENCY = complete`: сборка без предупреждений. Типы без состояния UI (DTO, результаты поиска, сервисы, чистые функции) помечать `nonisolated` и `Sendable`, сетевую работу — `@concurrent`
+- Все таргеты в режиме Swift 6 (`SWIFT_VERSION = 6.0`), гонки данных — ошибки компиляции; сборка без предупреждений. Типы без состояния UI (DTO, результаты поиска, сервисы, чистые функции) помечать `nonisolated` и `Sendable`, сетевую работу — `@concurrent`
 
 ## Commands
 
