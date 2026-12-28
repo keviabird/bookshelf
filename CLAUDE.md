@@ -70,6 +70,7 @@ Before implementing UI from Figma (Figma MCP) or adding colors, fonts, icons or 
 ## Build settings that affect code
 
 - `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` in the app target: all types are implicitly `@MainActor`. Tests touching ViewModels must be marked `@MainActor`.
+- `Book` and `ReadingStatus` are explicitly `nonisolated`: the background import creates and changes books inside a `@ModelActor`, off the main actor. Without it `ReadingStatus` members (`title`, `id`) and its `Identifiable` conformance are `@MainActor`. New types used by the model must be `nonisolated` too. This doesn't make `Book` `Sendable`: never pass a `Book` between actors, pass a `Sendable` value or a `PersistentIdentifier`.
 - The Xcode project uses file-system-synchronized groups: new files/folders under `Bookshelf/`, `BookshelfTests/`, `BookshelfUITests/` are picked up automatically — don't edit `project.pbxproj` to add files.
 - `Shared/` is a synchronized folder in both `Bookshelf` and `BookshelfUITests` (UI tests can't import the app module). Put code both need there (now `AccessibilityID`); it compiles in the app's Release build too, so test-only parts go under `#if DEBUG`.
 

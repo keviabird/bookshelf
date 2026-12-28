@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 @Model
-final class Book {
+nonisolated final class Book {
     var title: String
     var author: String
     var coverURL: URL?
