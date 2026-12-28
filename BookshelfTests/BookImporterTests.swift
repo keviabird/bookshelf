@@ -106,8 +106,9 @@ struct BookImporterTests {
     @Test func importerFromDependenciesWorksOffMainThread() async throws {
         let dependencies = AppDependencies.make(arguments: [AccessibilityID.LaunchArgument.uiTesting])
         let threads = OSAllocatedUnfairLock(initialState: [Bool]())
-        let importer = dependencies.makeBookImporter()
-        _ = try await importer.importBooks(numbered(1...2), batchSize: 1) { _ in
+        var importer = dependencies.makeBookImporter()
+        importer.batchSize = 1
+        _ = try await importer.importBooks(numbered(1...2)) { _ in
             let isMain = Thread.isMainThread
             threads.withLock { $0.append(isMain) }
         }
@@ -119,10 +120,10 @@ struct BookImporterTests {
 
     @Test func backgroundImporterStopsWhenCallerIsCancelled() async throws {
         let store = try TestStore()
-        let importer = BackgroundBookImporter(modelContainer: store.container)
+        let importer = BackgroundBookImporter(modelContainer: store.container, batchSize: 2)
         let books = numbered(1...4)
         let task = Task {
-            try await importer.importBooks(books, batchSize: 2) { _ in }
+            try await importer.importBooks(books) { _ in }
         }
         task.cancel() // задача ещё не началась: тест сам занимает главный актор
         await #expect(throws: CancellationError.self) { try await task.value }

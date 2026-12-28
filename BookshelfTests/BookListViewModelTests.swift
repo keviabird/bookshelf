@@ -7,7 +7,7 @@ struct BookListViewModelTests {
     @Test func failedLoadShowsError() {
         let repository = InMemoryBookRepository()
         repository.failFetch = true
-        let viewModel = BookListViewModel(repository: repository)
+        let viewModel = BookListViewModel(repository: repository, importer: FakeBookImporter())
 
         viewModel.loadBooks()
 
@@ -18,7 +18,7 @@ struct BookListViewModelTests {
     @Test func failedReloadKeepsPreviousBooks() {
         let repository = InMemoryBookRepository()
         repository.books = [Book(title: "Война и мир", author: "Толстой")]
-        let viewModel = BookListViewModel(repository: repository)
+        let viewModel = BookListViewModel(repository: repository, importer: FakeBookImporter())
         viewModel.loadBooks()
 
         repository.failFetch = true
@@ -31,7 +31,7 @@ struct BookListViewModelTests {
     @Test func successfulRetryClearsError() {
         let repository = InMemoryBookRepository()
         repository.failFetch = true
-        let viewModel = BookListViewModel(repository: repository)
+        let viewModel = BookListViewModel(repository: repository, importer: FakeBookImporter())
         viewModel.loadBooks()
 
         repository.failFetch = false
@@ -54,7 +54,7 @@ struct BookListViewModelTests {
             Book(title: "Анна Каренина", author: "", status: .wantToRead),
             Book(title: "Мы", author: "", status: .finished)
         ]
-        let viewModel = BookListViewModel(repository: repository)
+        let viewModel = BookListViewModel(repository: repository, importer: FakeBookImporter())
         viewModel.loadBooks()
         return viewModel
     }
@@ -114,7 +114,7 @@ struct BookListViewModelTests {
 
         let repository = InMemoryBookRepository()
         repository.books = [Book(title: "Мы", author: "")]
-        let single = BookListViewModel(repository: repository)
+        let single = BookListViewModel(repository: repository, importer: FakeBookImporter())
         single.loadBooks()
         #expect(single.summaryNoun == "книга")
     }
@@ -122,7 +122,7 @@ struct BookListViewModelTests {
     @Test func bookAddedFromSearchAppearsInList() {
         let repository = InMemoryBookRepository()
         repository.books = [Book(title: "Война и мир", author: "Толстой")]
-        let viewModel = BookListViewModel(repository: repository, searchService: FakeBookSearchService())
+        let viewModel = BookListViewModel(repository: repository, importer: FakeBookImporter(), searchService: FakeBookSearchService())
         viewModel.loadBooks()
 
         let search = viewModel.makeSearchViewModel()

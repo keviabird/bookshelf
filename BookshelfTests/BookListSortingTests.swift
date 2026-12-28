@@ -23,6 +23,7 @@ struct BookListSortingTests {
     private func makeViewModel(store: TestStore, defaults: UserDefaults) -> BookListViewModel {
         let viewModel = BookListViewModel(
             repository: store.repository,
+            importer: FakeBookImporter(),
             searchService: FakeBookSearchService(),
             sortStorage: BookSortStorage(defaults: defaults)
         )

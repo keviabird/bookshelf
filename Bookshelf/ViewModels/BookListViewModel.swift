@@ -7,6 +7,10 @@ final class BookListViewModel {
     private(set) var books: [Book] = []
     private(set) var errorMessage: String?
     var isAddingBook = false
+    /// Открыт системный выбор файла для импорта.
+    var isChoosingImportFile = false
+    /// Импорт, показанный на экране.
+    var importViewModel: ImportViewModel?
     /// Выбранные статусы фильтра. Пустое множество — «Все».
     private(set) var selectedStatuses: Set<ReadingStatus> = []
     /// Сортировка списка. Меню меняет `sort.key` и `sort.order` по отдельности — сохраняется каждое изменение.
@@ -17,15 +21,18 @@ final class BookListViewModel {
     }
 
     private let repository: BookRepository
+    private let importer: BookImporting
     private let searchService: BookSearchService
     private let sortStorage: BookSortStorage
 
     init(
         repository: BookRepository,
+        importer: BookImporting,
         searchService: BookSearchService = OpenLibrarySearchService(),
         sortStorage: BookSortStorage = BookSortStorage()
     ) {
         self.repository = repository
+        self.importer = importer
         self.searchService = searchService
         self.sortStorage = sortStorage
         self.sort = sortStorage.load()
@@ -98,6 +105,15 @@ final class BookListViewModel {
         if let query = SampleData.searchQuery { search.query = query }
         #endif
         return search
+    }
+
+    /// Начинает импорт выбранного файла и открывает его экран; после импорта список перезагружается.
+    func startImport(_ file: Result<URL, any Error>) {
+        let viewModel = ImportViewModel(importer: importer) { [weak self] in
+            self?.loadBooks()
+        }
+        viewModel.start(file)
+        importViewModel = viewModel
     }
 
     /// Карточка книги использует тот же репозиторий; после изменений список перезагружается.

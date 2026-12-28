@@ -87,14 +87,14 @@ actor BookImporter {
 ///
 /// `@ModelActor` не всегда уходит с главного потока: на iOS 17 он работает там, где создан,
 /// а на iOS 27 — там, откуда вызван. Поэтому здесь в фоне происходит и то и другое.
-nonisolated struct BackgroundBookImporter: Sendable {
+nonisolated struct BackgroundBookImporter: BookImporting {
     let modelContainer: ModelContainer
+    var batchSize = 50
 
     /// См. `BookImporter.importBooks`. Отмена вызывающей задачи отменяет и импорт.
     @concurrent
     func importBooks(
         _ books: [ImportedBook],
-        batchSize: Int = 50,
         progress: @Sendable (ImportProgress) -> Void
     ) async throws -> ImportSummary {
         try await BookImporter(modelContainer: modelContainer)
