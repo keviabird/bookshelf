@@ -25,6 +25,11 @@ struct AppDependencies {
         return live()
     }
 
+    /// Импорт в то же хранилище, с которым работает приложение.
+    func makeBookImporter() -> BackgroundBookImporter {
+        BackgroundBookImporter(modelContainer: container)
+    }
+
     private static func live() -> AppDependencies {
         do {
             return AppDependencies(
