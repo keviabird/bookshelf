@@ -26,6 +26,7 @@ The app is small on purpose. It exists to show how I build production iOS code: 
 - **Book details** with cover, description, year and progress editing.
 - **Search in Open Library** with debounced input, cancellation of outdated requests and duplicate detection against the shelf.
 - **Manual adding** with input validation.
+- **Import from Goodreads:** pick a CSV export and the books are added in the background, with progress, cancellation, duplicate detection and a summary of what was added or skipped.
 - **Safe storage:** a failed save is rolled back and the user sees an error instead of silently losing data.
 
 ## Tech stack
@@ -53,7 +54,8 @@ flowchart LR
 Key decisions:
 
 - **Views never touch SwiftData.** No `@Query` in views: data flows View → ViewModel → `BookRepository`. This keeps every ViewModel testable with an in-memory fake.
-- **Every write goes through the repository and is saved immediately.** On a failed `save()` the repository calls `rollback()` and refetches, because `rollback()` does not restore values in already loaded objects. This behavior is pinned down by `SwiftDataWriteFailureTests`.
+- **Every write from the UI goes through the repository and is saved immediately.** On a failed `save()` the repository calls `rollback()` and refetches, because `rollback()` does not restore values in already loaded objects. This behavior is pinned down by `SwiftDataWriteFailureTests`.
+- **Bulk import runs in the background and saves in batches.** `BookImporter` is a `@ModelActor` with its own `ModelContext`, the only write path besides the repository, so a large file doesn't block the UI or mix with its pending changes. `Book` is explicitly `nonisolated` so the importer can create books off the main actor; only `Sendable` values cross between actors, never a `Book`. Each batch is saved separately: a failed save rolls back that batch alone, and the summary reports it.
 - **Domain rules live in the model.** Status and current page can only be changed through `Book.setStatus` / `Book.setCurrentPage`, so the rules exist in exactly one place.
 - **Network types stay inside `Services/Search/`.** Open Library DTOs never leak out; mapping DTO → `BookSearchResult` → `Book` happens only in `OpenLibraryMapper`.
 - **One place decides how the app runs.** `AppDependencies.make()` picks live storage and network, sample data for previews and screenshots, or deterministic fakes for UI tests. ViewModels know nothing about launch modes.
@@ -62,7 +64,7 @@ Key decisions:
 
 ## Testing
 
-- **160+ unit tests** with Swift Testing (`@Test`, `#expect`, parameterized tests) for ViewModels, sorting and filtering rules, mapping, search flow and storage.
+- **200+ unit tests** with Swift Testing (`@Test`, `#expect`, parameterized tests) for ViewModels, sorting and filtering rules, mapping, search flow, CSV import and storage.
 - Storage tests run the **real** `SwiftDataBookRepository` on an in-memory `ModelContainer`, with injectable save failures to verify rollback.
 - Search and debounce are tested **without network or real delays**: a fake service actor with gates and an injectable sleeper make async timing deterministic.
 - **UI tests** (XCUITest) run against an isolated in-memory store and a fixed search service, and find elements only by accessibility identifiers.

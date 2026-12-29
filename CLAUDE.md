@@ -22,32 +22,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-No SPM dependencies, no linter configured.
+No SPM dependencies. SwiftLint is configured in `.swiftlint.yml` and runs in CI; keep it free of warnings.
 
 ```sh
+# Lint
+swiftlint lint
+
 # Build app + test targets (no simulator needed)
 xcodebuild -project Bookshelf.xcodeproj -scheme Bookshelf \
   -destination 'generic/platform=iOS Simulator' build-for-testing
 
 # Run unit tests
 xcodebuild -project Bookshelf.xcodeproj -scheme Bookshelf \
-  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:BookshelfTests test
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -only-testing:BookshelfTests test
 
 # Run one suite (after changing logic)
 xcodebuild -project Bookshelf.xcodeproj -scheme Bookshelf \
-  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:BookshelfTests/BookSortTests test
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -only-testing:BookshelfTests/BookSortTests test
 
 # Run a single test (Swift Testing: Target/Suite/testFunction())
 xcodebuild -project Bookshelf.xcodeproj -scheme Bookshelf \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
   -only-testing:'BookshelfTests/AddBookViewModelTests/savesTrimmedBook()' test
 ```
 
 Simulator notes:
-- Use the **iPhone 17** simulator (iOS 27.2, Xcode 27.2): all unit tests pass on it. Passing it by name works; the `id=` workaround is no longer needed.
-- iOS 27.2 is the only installed runtime: the old iOS 26.5 and 16.4 runtimes are unavailable. After an Xcode update, check `xcrun simctl list devices available` (don't truncate the output) and `xcodebuild -showdestinations`.
+- Use the **iPhone 17** simulator with iOS 27.2 (Xcode 27.3): all unit tests pass on it. Always pass `OS=27.2`: there is also an iPhone 17 with iOS 27.3, so the name alone is ambiguous.
+- Installed runtimes: iOS 17.0, 27.2 and 27.3 (26.5 and 16.4 are unavailable). On iOS 17.0 `SwiftDataWriteFailureTests` fails: a known rollback problem, see the TODO in that file. After an Xcode update, check `xcrun simctl list devices available` (don't truncate the output) and `xcodebuild -showdestinations`.
 - Parallel testing is off in the shared scheme (`parallelizable = "NO"`): otherwise Xcode boots a fresh simulator clone for every run, which takes ~6.5 minutes on iOS 27.2. Swift Testing still runs tests in parallel inside one process. Don't turn it back on.
-- A full run of `BookshelfTests` takes about 1 minute (the tests themselves ~2 s; the first run after the simulator was shut down ~2 minutes). In this mode the log counts a parameterized test once ("164 tests"), not per argument.
+- A full run of `BookshelfTests` takes about 1 minute (the tests themselves ~2 s; the first run after the simulator was shut down ~2 minutes). In this mode the log counts a parameterized test once ("204 tests"), not per argument.
 
 ## Architecture
 
@@ -78,7 +81,7 @@ Before implementing UI from Figma (Figma MCP) or adding colors, fonts, icons or 
 ## Tests
 
 - После изменения логики — прогоняй тесты затронутого модуля:
-  `xcodebuild test -project Bookshelf.xcodeproj -scheme Bookshelf -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:BookshelfTests/<Suite>`
+  `xcodebuild test -project Bookshelf.xcodeproj -scheme Bookshelf -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -only-testing:BookshelfTests/<Suite>`
 - Перед коммитом — полный прогон. Не коммить с падающими тестами.
 - Логика — Swift Testing. UI-тесты — XCTest (XCUITest): Swift Testing не умеет UI-тесты.
 - Если UI-тест не находит элемент — сначала выведи `app.debugDescription` (`print` в тесте, вывод — в логе `xcodebuild`), потом ищи элемент по фактическому дереву, а не по догадкам. Отладочный `print` перед коммитом убрать.
