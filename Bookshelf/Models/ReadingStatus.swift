@@ -1,7 +1,7 @@
 import Foundation
 
 /// Статус чтения книги.
-enum ReadingStatus: String, Codable, CaseIterable, Identifiable {
+nonisolated enum ReadingStatus: String, Codable, CaseIterable, Identifiable {
     case wantToRead
     case reading
     case finished

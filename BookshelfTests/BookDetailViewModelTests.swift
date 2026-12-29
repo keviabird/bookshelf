@@ -212,7 +212,7 @@ struct BookDetailViewModelTests {
         let repository = InMemoryBookRepository()
         let book = makeBook()
         repository.books = [book]
-        let list = BookListViewModel(repository: repository)
+        let list = BookListViewModel(repository: repository, importer: FakeBookImporter())
         list.loadBooks()
         let detail = list.makeDetailViewModel(for: book)
 

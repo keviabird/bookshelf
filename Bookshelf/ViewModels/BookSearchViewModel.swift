@@ -129,12 +129,12 @@ final class BookSearchViewModel {
     func loadShelf() {
         guard let books = try? repository.fetchBooks() else { return }
         shelfKeys = Set(books.compactMap(\.openLibraryKey))
-        shelfTitles = Set(books.map { Self.titleKey(title: $0.title, author: $0.author) })
+        shelfTitles = Set(books.map { BookIdentity.key(title: $0.title, author: $0.author) })
     }
 
     func isOnShelf(_ result: BookSearchResult) -> Bool {
         shelfKeys.contains(result.id)
-            || shelfTitles.contains(Self.titleKey(title: result.title, author: result.author))
+            || shelfTitles.contains(BookIdentity.key(title: result.title, author: result.author))
     }
 
     /// Добавляет книгу со статусом «Хочу прочитать». Уже добавленную — повторно не добавляет.
@@ -144,23 +144,11 @@ final class BookSearchViewModel {
             try repository.add(OpenLibraryMapper.book(from: result))
             errorMessage = nil
             shelfKeys.insert(result.id)
-            shelfTitles.insert(Self.titleKey(title: result.title, author: result.author))
+            shelfTitles.insert(BookIdentity.key(title: result.title, author: result.author))
             onAdd()
         } catch {
             errorMessage = "Не удалось добавить книгу. Попробуйте ещё раз."
             loadShelf()
         }
-    }
-
-    /// Ключ для сравнения книг без учёта регистра, «ё» и лишних пробелов.
-    nonisolated static func titleKey(title: String, author: String) -> String {
-        "\(normalized(title))|\(normalized(author))"
-    }
-
-    nonisolated static func normalized(_ text: String) -> String {
-        text.lowercased()
-            .replacingOccurrences(of: "ё", with: "е")
-            .split(whereSeparator: \.isWhitespace)
-            .joined(separator: " ")
     }
 }

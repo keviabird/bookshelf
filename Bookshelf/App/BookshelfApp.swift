@@ -18,6 +18,7 @@ struct BookshelfApp: App {
             BookListView(
                 viewModel: BookListViewModel(
                     repository: SwiftDataBookRepository(context: dependencies.container.mainContext),
+                    importer: dependencies.makeBookImporter(),
                     searchService: dependencies.searchService,
                     sortStorage: dependencies.sortStorage
                 )

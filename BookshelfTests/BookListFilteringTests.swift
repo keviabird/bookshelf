@@ -21,6 +21,7 @@ struct BookListFilteringTests {
         for book in books { try store.repository.add(book) }
         let viewModel = BookListViewModel(
             repository: store.repository,
+            importer: FakeBookImporter(),
             searchService: FakeBookSearchService(),
             sortStorage: BookSortStorage(defaults: makeIsolatedDefaults())
         )
@@ -84,6 +85,7 @@ struct BookListFilteringTests {
         try store.repository.add(Book(title: "Война и мир", author: "Толстой", status: .wantToRead))
         let viewModel = BookListViewModel(
             repository: store.repository,
+            importer: FakeBookImporter(),
             searchService: FakeBookSearchService(),
             sortStorage: BookSortStorage(defaults: makeIsolatedDefaults())
         )

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 
 /// Главный экран: тёмная шапка и скруглённый лист со сводкой, фильтром и списком книг.
 struct BookListView: View {
@@ -40,12 +41,10 @@ struct BookListView: View {
                             .tint(Theme.Colors.accent)
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            viewModel.isAddingBook = true
-                        } label: {
-                            Label("Добавить книгу", systemImage: "plus")
-                                .labelStyle(.iconOnly)
-                        }
+                        AddBooksMenu(
+                            onAddBook: { viewModel.isAddingBook = true },
+                            onImport: { viewModel.isChoosingImportFile = true }
+                        )
                         .tint(Theme.Colors.accent)
                     }
                 }
@@ -61,6 +60,14 @@ struct BookListView: View {
                 AddBookView(viewModel: viewModel.makeAddBookViewModel()) {
                     viewModel.loadBooks()
                 }
+            }
+            .fileImporter(
+                isPresented: $viewModel.isChoosingImportFile,
+                allowedContentTypes: [.commaSeparatedText],
+                onCompletion: viewModel.startImport(_:)
+            )
+            .sheet(item: $viewModel.importViewModel) { importViewModel in
+                ImportView(viewModel: importViewModel)
             }
         }
         .task {
@@ -172,7 +179,8 @@ struct BookListView: View {
     let container = SampleData.makeContainer()
     return BookListView(
         viewModel: BookListViewModel(
-            repository: SwiftDataBookRepository(context: container.mainContext)
+            repository: SwiftDataBookRepository(context: container.mainContext),
+            importer: BackgroundBookImporter(modelContainer: container)
         )
     )
 }
@@ -183,7 +191,8 @@ struct BookListView: View {
     let container = SampleData.makeContainer(seeded: false)
     return BookListView(
         viewModel: BookListViewModel(
-            repository: SwiftDataBookRepository(context: container.mainContext)
+            repository: SwiftDataBookRepository(context: container.mainContext),
+            importer: BackgroundBookImporter(modelContainer: container)
         )
     )
 }

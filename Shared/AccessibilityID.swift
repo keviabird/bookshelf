@@ -5,6 +5,10 @@ import Foundation
 nonisolated enum AccessibilityID {
     enum Shelf {
         static let searchButton = "shelf.searchButton"
+        /// Меню «+»: добавить книгу или импортировать.
+        static let addMenu = "shelf.addMenu"
+        static let addBookItem = "shelf.addMenu.addBook"
+        static let importItem = "shelf.addMenu.import"
         static let filterAll = "shelf.filter.all"
 
         /// Строка книги: ключ Open Library, у книг, добавленных вручную, — название.
@@ -17,6 +21,14 @@ nonisolated enum AccessibilityID {
     enum Search {
         /// Кнопка «На полку» у результата поиска; `resultID` — `BookSearchResult.id`.
         static func addButton(_ resultID: String) -> String { "search.addButton.\(resultID)" }
+    }
+
+    enum Import {
+        static let progress = "import.progress"
+        static let importedCount = "import.importedCount"
+        static let error = "import.error"
+        static let cancelButton = "import.cancelButton"
+        static let doneButton = "import.doneButton"
     }
 
     #if DEBUG

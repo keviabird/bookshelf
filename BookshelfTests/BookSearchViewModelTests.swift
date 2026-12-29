@@ -307,8 +307,4 @@ struct BookSearchViewModelTests {
         #expect(viewModel.errorMessage == nil)
         #expect(repository.books.count == 1)
     }
-
-    @Test func normalizationIgnoresCaseYoAndSpaces() {
-        #expect(BookSearchViewModel.normalized("  Фёдор   ДОСТОЕВСКИЙ ") == "федор достоевский")
-    }
 }
